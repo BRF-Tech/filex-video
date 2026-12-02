@@ -1,0 +1,95 @@
+{
+  "manifest_version": 1,
+  "name": "video",
+  "version": "0.1.0",
+  "filex": ">=0.63.0",
+  "label": {
+    "en": "Video player",
+    "tr": "Video oynatıcı"
+  },
+  "description": {
+    "en": "Plays videos in filex, including the ones your browser cannot play: a camera's 4:2:2 10-bit HEVC or H.264, ProRes, MXF, AVCHD (.mts, .m2ts), AVI, WMV, MPEG-2 and more. A file your browser plays is streamed as it is; anything else is converted to H.264 on the server while you watch (1080p, 720p or 480p), on the graphics card when filex finds one that works (Intel Quick Sync, VA-API, NVIDIA NVENC) and on the processor otherwise. Nothing is stored. Conversions need ffmpeg on the server (filex's full image has it).",
+    "tr": "filex'te videoları oynatır, tarayıcınızın oynatamadıklarını da: bir kameranın 4:2:2 10-bit HEVC ya da H.264 kayıtları, ProRes, MXF, AVCHD (.mts, .m2ts), AVI, WMV, MPEG-2 ve dahası. Tarayıcınızın oynattığı dosya olduğu gibi akar; geri kalanı siz izlerken sunucuda H.264'e dönüştürülür (1080p, 720p ya da 480p): filex çalışan bir ekran kartı bulursa onunla (Intel Quick Sync, VA-API, NVIDIA NVENC), bulamazsa işlemciyle. Hiçbir şey saklanmaz. Dönüştürme için sunucuda ffmpeg gerekir (filex'in tam imajında vardır)."
+  },
+  "homepage": "https://github.com/BRF-Tech/filex-video",
+  "languages": [
+    "en",
+    "tr"
+  ],
+  "permissions": [
+    "files:read",
+    "media:stream"
+  ],
+  "permission_reasons": {
+    "files:read": {
+      "en": "To read the video you open with it: ffprobe reads what the file holds (its length, its picture and its sound) and the stream reads the file itself. It reads no other file and writes nothing.",
+      "tr": "Onunla açtığınız videoyu okumak için: ffprobe dosyanın içinde ne olduğunu (süresini, görüntüsünü ve sesini) okur, akış da dosyanın kendisini okur. Başka hiçbir dosyayı okumaz, hiçbir şey yazmaz."
+    },
+    "media:stream": {
+      "en": "To play the video in your browser: as it is when your browser can play it, else converted to H.264 on the server while you watch. A conversion uses the server's processor, or its graphics card when filex found one that works, for as long as you watch. Nothing is stored, and the converted picture goes only to your browser.",
+      "tr": "Videoyu tarayıcınızda oynatmak için: tarayıcınız oynatabiliyorsa olduğu gibi, oynatamıyorsa siz izlerken sunucuda H.264'e dönüştürülerek. Dönüştürme, izlediğiniz sürece sunucunun işlemcisini ya da filex'in çalıştığını doğruladığı bir ekran kartı varsa onu kullanır. Hiçbir şey saklanmaz, dönüştürülen görüntü yalnızca sizin tarayıcınıza gider."
+    },
+    "ui": {
+      "en": "The player is this app's own page: it runs in your browser, in the sandbox filex draws for it, and reaches nothing on the network but the streams filex opens for it.",
+      "tr": "Oynatıcı bu uygulamanın kendi sayfasıdır: tarayıcınızda, filex'in onun için çizdiği yalıtım alanında çalışır ve ağda filex'in onun için açtığı akışlar dışında hiçbir yere erişmez."
+    },
+    "ui:media-stream": {
+      "en": "So the player's video element can play the stream filex opens, from filex's own address, for the file you opened. The page still cannot request anything from the network.",
+      "tr": "Oynatıcının video öğesi, açtığınız dosya için filex'in kendi adresinden açtığı akışı oynatabilsin diye. Sayfa yine de ağdan hiçbir şey isteyemez."
+    }
+  },
+  "limits": {
+    "memory_pages": 512,
+    "call_timeout_s": 60
+  },
+  "views": [
+    {
+      "id": "player",
+      "placement": "viewer",
+      "ui": "index.html",
+      "label": {
+        "en": "Video player",
+        "tr": "Video oynatıcı"
+      },
+      "applies": {
+        "kind": "file",
+        "ext": [
+          "3g2",
+          "3gp",
+          "asf",
+          "avi",
+          "dv",
+          "f4v",
+          "flv",
+          "m2t",
+          "m2ts",
+          "m2v",
+          "m4v",
+          "mkv",
+          "mov",
+          "mp4",
+          "mpeg",
+          "mpg",
+          "mts",
+          "mxf",
+          "ogv",
+          "qt",
+          "vob",
+          "webm",
+          "wmv"
+        ]
+      }
+    }
+  ],
+  "ui": {
+    "bundle": {
+      "url": "https://github.com/BRF-Tech/filex-video/releases/download/{tag}/ui.zip",
+      "sha256": "25c08401a2bf1f9bd7a2d5752d4dba33c5b96e9f9d90f8a0971321579157cd09"
+    },
+    "media_stream": true
+  },
+  "wasm": {
+    "url": "https://github.com/BRF-Tech/filex-video/releases/download/{tag}/plugin.wasm",
+    "sha256": "66d22445e373d56e3e83df3f3704d734f7b2a02949559f4b9574b29d686169c2"
+  }
+}

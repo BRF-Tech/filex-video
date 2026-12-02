@@ -1,0 +1,416 @@
+/*
+ * The Video player's page. The picture sits on black, as a player's does in
+ * either theme; the controls, the notices and the details take filex's
+ * colours: the SDK puts filex's `--fe-*` tokens, `data-theme` and
+ * `color-scheme` on <html> and keeps them current. The values after each
+ * token are the stock light palette, for a frame that has not been told yet.
+ */
+:root {
+  color-scheme: light dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--fe-bg, #ffffff);
+  color: var(--fe-text, #1f2937);
+  font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+}
+
+html[data-theme='dark'] body {
+  background: var(--fe-bg, #15171c);
+  color: var(--fe-text, #e5e7eb);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.player {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--fe-bg, #ffffff);
+}
+
+.player:fullscreen {
+  background: #000;
+}
+
+/* ── the picture ── */
+
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 160px;
+  background: #000;
+  overflow: hidden;
+}
+
+.stage video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
+
+/* The overlay never takes a click itself: the picture under it does (a
+   click plays and pauses, a double click goes full screen). Only its card
+   and its play button do. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+  padding: 24px;
+}
+
+.overlay .card,
+.overlay .big-play {
+  pointer-events: auto;
+}
+
+.overlay.has-card {
+  background: rgba(0, 0, 0, 0.55);
+}
+
+.card {
+  max-width: 560px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: var(--fe-bg-elev, #ffffff);
+  color: var(--fe-text, #1f2937);
+  border: 1px solid var(--fe-border, #e5e7eb);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+.card p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.card-actions button {
+  font: inherit;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--fe-border-strong, #d1d5db);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.card-actions button.primary {
+  background: var(--fe-primary, #2563eb);
+  border-color: var(--fe-primary, #2563eb);
+  color: #fff;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.25);
+  border-top-color: #fff;
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 3s;
+  }
+}
+
+.busy-label {
+  margin: 0;
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+  text-align: center;
+}
+
+.big-play {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 0;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.big-play svg {
+  width: 40px;
+  height: 40px;
+  fill: currentColor;
+}
+
+.big-play:hover,
+.big-play:focus-visible {
+  background: var(--fe-primary, #2563eb);
+}
+
+.pill {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(0, 0, 0, 0.7);
+  color: #fff;
+  cursor: pointer;
+}
+
+.pill:hover,
+.pill:focus-visible {
+  background: var(--fe-primary, #2563eb);
+}
+
+/* ── the details, over the picture's right side ── */
+
+.info {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(360px, 100%);
+  overflow-y: auto;
+  padding: 16px 18px;
+  background: var(--fe-bg-elev, #ffffff);
+  color: var(--fe-text, #1f2937);
+  border-left: 1px solid var(--fe-border, #e5e7eb);
+}
+
+.info h2 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.info dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 12px;
+}
+
+.info dt {
+  color: var(--fe-text-muted, #6b7280);
+}
+
+.info dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── the controls ── */
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--fe-bg-elev, #ffffff);
+  border-top: 1px solid var(--fe-border, #e5e7eb);
+  flex-wrap: wrap;
+}
+
+.ctl {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  flex: none;
+}
+
+.ctl svg {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
+}
+
+.ctl:hover:not(:disabled),
+.ctl[aria-pressed='true'] {
+  background: var(--fe-border, #e5e7eb);
+}
+
+.ctl:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  min-width: 92px;
+  flex: none;
+}
+
+.timeline {
+  position: relative;
+  flex: 1 1 160px;
+  min-width: 120px;
+  height: 24px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.timeline[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.timeline .bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fe-border, #e5e7eb);
+  overflow: hidden;
+}
+
+.bar-buffered,
+.bar-played {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+}
+
+.bar-buffered {
+  background: var(--fe-border-strong, #c4c9d1);
+}
+
+.bar-played {
+  background: var(--fe-primary, #2563eb);
+}
+
+.bar-thumb {
+  position: absolute;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  border-radius: 50%;
+  background: var(--fe-primary, #2563eb);
+}
+
+.timeline:focus-visible {
+  outline: 2px solid var(--fe-primary, #2563eb);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.volume {
+  width: 84px;
+  flex: none;
+  accent-color: var(--fe-primary, #2563eb);
+}
+
+/* The quality switch: a segmented row of buttons, never a native select. */
+.segmented {
+  display: inline-flex;
+  flex: none;
+  border: 1px solid var(--fe-border-strong, #d1d5db);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.segmented:empty {
+  display: none;
+}
+
+.seg {
+  font: inherit;
+  font-size: 13px;
+  padding: 4px 10px;
+  border: 0;
+  border-right: 1px solid var(--fe-border-strong, #d1d5db);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.seg:last-child {
+  border-right: 0;
+}
+
+.seg[aria-pressed='true'] {
+  background: var(--fe-primary, #2563eb);
+  color: #fff;
+}
+
+.seg:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.seg:focus-visible {
+  outline: 2px solid var(--fe-primary, #2563eb);
+  outline-offset: -2px;
+}
+
+/* ── what the page says about the playing ── */
+
+.notice {
+  padding: 2px 12px 8px;
+  font-size: 13px;
+  color: var(--fe-text-muted, #6b7280);
+  background: var(--fe-bg-elev, #ffffff);
+}
+
+.notice:empty {
+  display: none;
+}
+
+.notice p {
+  margin: 0;
+}
+
+.notice p + p {
+  margin-top: 4px;
+}
+
+.player:fullscreen .notice {
+  display: none;
+}
