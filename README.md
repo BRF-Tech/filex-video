@@ -60,6 +60,9 @@ frame rate, sound) and full screen. Keys:
 
 ## Install
 
+- **From the store:** [apps.filex.sh/apps/video](https://apps.filex.sh/apps/video)
+  → **Install**, and give your filex's address. filex opens the same
+  permission review as below, marked *From store apps.filex.sh*.
 - **From GitHub:** Admin → Plugins → Apps → **Install an app** → GitHub
   repository: `BRF-Tech/filex-video`, **Ref:** the release's tag (`v0.1.0`).
   filex reads `filex-app.json` at that tag, downloads `plugin.wasm` and
